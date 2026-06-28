@@ -1,0 +1,19 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: learnverse-courses
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: learnverse-courses
+  template:
+    metadata:
+      labels:
+        app: learnverse-courses
+    spec:
+      containers:
+        - name: courses
+          image: ghcr.io/devanurag9/learnverse-ai-courses:latest
+          ports:
+            - containerPort: 3003

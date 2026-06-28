@@ -1,0 +1,21 @@
+{
+  "title": "LearnVerse AI Overview",
+  "schemaVersion": 39,
+  "panels": [
+    {
+      "type": "stat",
+      "title": "Service Health",
+      "targets": [
+        {
+          "expr": "learnverse_service_info"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "h": 4
+      }
+    }
+  ]
+}

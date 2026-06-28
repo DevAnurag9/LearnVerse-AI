@@ -1,0 +1,19 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: learnverse-auth
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: learnverse-auth
+  template:
+    metadata:
+      labels:
+        app: learnverse-auth
+    spec:
+      containers:
+        - name: auth
+          image: ghcr.io/devanurag9/learnverse-ai-auth:latest
+          ports:
+            - containerPort: 3001

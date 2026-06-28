@@ -1,0 +1,109 @@
+services:
+  mongodb:
+    image: mongo:7
+    container_name: learnverse-mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - learnverse-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: learnverse-redis
+    ports:
+      - "6379:6379"
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+    networks:
+      - learnverse-network
+
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: learnverse-rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    networks:
+      - learnverse-network
+
+  minio:
+    image: minio/minio:latest
+    container_name: learnverse-minio
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    command: server /data --console-address ":9001"
+    volumes:
+      - minio_data:/data
+    networks:
+      - learnverse-network
+
+  gateway:
+    build: .
+    container_name: learnverse-gateway
+    environment:
+      SERVICE: gateway
+      GATEWAY_PORT: 8000
+    ports:
+      - "8000:8000"
+    depends_on:
+      - mongodb
+      - redis
+      - rabbitmq
+    networks:
+      - learnverse-network
+
+  ai:
+    build: .
+    container_name: learnverse-ai-service
+    environment:
+      SERVICE: ai
+      AI_PORT: 3009
+      REDIS_URL: redis://redis:6379
+      RABBITMQ_URL: amqp://rabbitmq:5672
+    ports:
+      - "3009:3009"
+    depends_on:
+      - redis
+      - rabbitmq
+    networks:
+      - learnverse-network
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: learnverse-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    networks:
+      - learnverse-network
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: learnverse-grafana
+    ports:
+      - "3000:3000"
+    volumes:
+      - grafana_data:/var/lib/grafana
+    networks:
+      - learnverse-network
+
+networks:
+  learnverse-network:
+    driver: bridge
+
+volumes:
+  mongodb_data:
+  redis_data:
+  rabbitmq_data:
+  minio_data:
+  grafana_data:

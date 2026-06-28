@@ -1,0 +1,16 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: learnverse-ingress
+spec:
+  rules:
+    - host: learnverse.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: learnverse-gateway
+                port:
+                  number: 8000

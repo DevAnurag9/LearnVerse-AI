@@ -1,0 +1,19 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: learnverse-rabbitmq
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: learnverse-rabbitmq
+  template:
+    metadata:
+      labels:
+        app: learnverse-rabbitmq
+    spec:
+      containers:
+        - name: rabbitmq
+          image: rabbitmq:3-management-alpine
+          ports:
+            - containerPort: 5672

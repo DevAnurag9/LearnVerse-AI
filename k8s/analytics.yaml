@@ -1,0 +1,19 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: learnverse-analytics
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: learnverse-analytics
+  template:
+    metadata:
+      labels:
+        app: learnverse-analytics
+    spec:
+      containers:
+        - name: analytics
+          image: ghcr.io/devanurag9/learnverse-ai-analytics:latest
+          ports:
+            - containerPort: 3011

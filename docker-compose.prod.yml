@@ -1,0 +1,73 @@
+services:
+  gateway:
+    image: ghcr.io/devanurag9/learnverse-ai-gateway:latest
+    restart: unless-stopped
+    environment:
+      SERVICE: gateway
+      NODE_ENV: production
+      GATEWAY_PORT: 8000
+    ports:
+      - "8000:8000"
+    networks:
+      - learnverse-network
+
+  ai:
+    image: ghcr.io/devanurag9/learnverse-ai-ai:latest
+    restart: unless-stopped
+    environment:
+      SERVICE: ai
+      NODE_ENV: production
+      AI_PORT: 3009
+      MONGO_AI_URI: ${MONGO_AI_URI}
+      REDIS_URL: ${REDIS_URL}
+      RABBITMQ_URL: ${RABBITMQ_URL}
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+    networks:
+      - learnverse-network
+
+  mongodb:
+    image: mongo:7
+    restart: unless-stopped
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - learnverse-network
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+    networks:
+      - learnverse-network
+
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    restart: unless-stopped
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    networks:
+      - learnverse-network
+
+  minio:
+    image: minio/minio:latest
+    restart: unless-stopped
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ACCESS_KEY}
+      MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY}
+    command: server /data --console-address ":9001"
+    volumes:
+      - minio_data:/data
+    networks:
+      - learnverse-network
+
+networks:
+  learnverse-network:
+    driver: bridge
+
+volumes:
+  mongodb_data:
+  redis_data:
+  rabbitmq_data:
+  minio_data:
